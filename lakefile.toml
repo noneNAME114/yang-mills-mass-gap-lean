@@ -22,4 +22,4 @@ roots = ["PublicTheory", "PublicWilson", "ChallengeSpec"]
 # Our reference statements (the gap predicate's three faces).
 [[lean_lib]]
 name = "Gap"
-globs = ["Gap", "Gap.Statement"]
+globs = ["Gap", "Gap.Statement", "Gap.Laplace", "Gap.Bridge"]

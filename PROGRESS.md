@@ -1,4 +1,4 @@
-# 质量间隙认证边界 · 砖 0（陈述工程）进度
+# 质量间隙认证边界 · 砖 0–1 进度
 
 > 本工程是 Yang–Mills 质量间隙的**认证边界／参考陈述**工程：为 OpenAI 构造
 > （Gross 专家组 2026-11-10 背书的存在性构造）写下质量间隙谓词的严格陈述。
@@ -9,7 +9,19 @@
 
 ## 当前状态
 
-**砖 0 骨架＋第一稿陈述完成（2026-12-04）；本地构建未验完，待 CI。**
+**砖 0 完成并经 CI 核验（2026-12-04）。** 仓库 github.com/noneNAME114/yang-mills-mass-gap-lean 首跑（提交 636691b）全绿：构建通过、三条见证引理公理恰为三条标准公理、无 sorryAx。本地构建未跑完属本机资源问题，已由 CI 结论 supersede。
+
+**砖 1 已写完，待主线推送跑 CI（2026-12-04）。** 内容清单见下「砖 1
+已落内容」。验证范围如实注记：`Gap/Laplace.lean` 只依赖 Mathlib，
+已在本 VM 上以 `lake env lean` **完整编译零错误**（引理 10.1 全量
+内核化成立）；`Gap/Bridge.lean` 依赖 vendored 公共层，本 VM 无法
+在其 oleans 缺位下做文件级验证——`lake build WilsonPublic` 在本机
+跑约 11.5 分钟仍无产出（与砖 0 时 `PublicTheory` 展开的资源形态
+一致：共享 CPU＋页缓存挤占），已按「不死等」纪律终止。故 Bridge
+的交付标准是**可推送 CI 验证的状态**：签名逐一对齐砖 0 已核验的
+`Gap/Statement.lean` 与公共层原文，`Audit.lean` 已补入全部新声明；
+CI 若报错，按错误逐条修 Bridge（不动砖 0 口径）。红线自检：新增
+文件 `grep sorry / native_decide / axiom` 零命中。
 
 - 工具链 `leanprover/lean4:v4.32.0` 已在本机装好；`lake exe cache get`
   成功：9 个依赖包按 manifest 钉版克隆（mathlib 实测 checkout 在
@@ -18,9 +30,8 @@
   未竟——lean 进程存活且持续读盘（累计读 40 GB），但共享 CPU＋页缓存被
   其他线挤占导致 mmap 页反复换入换出（RSS 不升反降），属本机资源形态
   问题、非代码错误信号。已主动终止，未得出任何文件级结论。
-- 因此本工程当前状态是**可推送 CI 验证**：钉版、manifest、vendored 副本
-  与陈述文件齐备；首次全量验证应在 GitHub runner（4 vCPU／16 GB）上跑
-  `lake build`＋`lake env lean Audit.lean`（建仓与 CI 由主线另行处理）。
+- （砖 0 时的「可推送 CI 验证」状态已由上述 CI 全绿结论 supersede；
+  本地构建在本 VM 上仍不可行，验证一律以 CI 为准绳。）
 - 红线自检：全仓 `grep sorry / native_decide / axiom` 零命中
   （vendored 三文件与 `Gap/Statement.lean` 均 0）。
 
@@ -39,8 +50,10 @@
   9,470 模块的提交整仓拖进 CI，正是勘察 §7.3 要避免的全量重建。
   `Challenge.lean` 不 vendored：其参考定理在上游即 `by sorry` 占位，
   与本工程零 sorry 红线冲突，且砖 0 不需要它。
-- 本方代码：`Gap/Statement.lean`（三副面孔），`Gap.lean` 为根模块，
-  `Audit.lean` 为公理审计入口（不入默认目标，手动 `lake env lean Audit.lean`）。
+- 本方代码：`Gap/Statement.lean`（砖 0：三副面孔）、`Gap/Laplace.lean`
+  （砖 1：曾文引理 10.1 工具包）、`Gap/Bridge.lean`（砖 1：命题 10.19
+  对角形＋(MG2′′) 谱形式），`Gap.lean` 为根模块，`Audit.lean` 为公理
+  审计入口（不入默认目标，手动 `lake env lean Audit.lean`）。
 
 ## 已写陈述清单
 
@@ -73,19 +86,56 @@
    - `UniformRateMG S`：`∃ ε₀, UniformRateMGWith S ε₀`。
    - `UniformRateMGWith.toUniformRateMG`（已证）。
 
+## 砖 1 已落内容（桥层 I，2026-12-04）
+
+1. **`Gap/Laplace.lean`（已本地内核验证，零错误）**——曾文引理 10.1
+   全量：对有限正测度 `μ` 与 `m > 0`，
+   `μ((0, m)) = 0 ⟺ ∃ K ≠ ⊤, ∀ τ ≥ 0, laplaceTail μ τ ≤ K e^{-mτ}`，
+   其中 `laplaceTail μ τ = ∫⁻_{(0,∞)} e^{-τλ} dμ`（`ℝ≥0∞` 线积分，
+   绕开 Bochner 可积性旁条件）。构件：正向界 `laplaceTail_le_exp_mul`
+   （支撑形）与其 `[0,∞)` 版 `lintegral_Ici_exp_le_exp_mul`（多一个
+   `μ{0} = 0` 假设，供转移算子谱表示直接消费）；反向 per-δ 步
+   `eq_zero_of_laplaceTail_le_of_lt`（曾文 `a e^{δτ} ≤ K` 矛盾论证，
+   取 `τ₀ = (K+1)/(a(m-δ))`）；反向主定理 `eq_zero_of_laplaceTail_le`
+   （沿 `δₙ = m - m/(n+1) ↑ m` 用测度自下连续性组装）；组装 iff
+   `laplace_support_iff`。
+2. **`Gap/Bridge.lean` Part A（命题 10.19 对角形）**——接口
+   `LimitSpectralData`（公开层 `HilbertSpace` 上的真空＋已减真空谱
+   测度族，测度有限、支撑于 `[0, ∞)`、原点无原子）；谓词
+   `SpectralSupportGap`／`UniformRateClustering`；定理
+   `spectralSupportGap_iff_uniformRateClustering`（逐测度套引理 10.1：
+   (1)⇒(2) 即引理 10.2 的对角内容，(2)⇒(1) 只用对角，与曾文证法
+   一致）＋显式常数推论 `LimitSpectralData.corr_le_of_spectralSupportGap`
+   （`C_ψ = μ_ψ(ℝ)`）。
+3. **`Gap/Bridge.lean` Part B（(MG2′′) 谱形式，G-2 接口半部）**——
+   接口 `SpectralTransferSystem extends TransferSystem`：每 `(N, p, ψ)`
+   一个有限谱测度 `μ^ψ_{N,p}`，原点原子 `= |⟨Ω, ψ⟩|²`、总质量
+   `= ‖ψ‖²`、谱表示 `‖T_{N,p} ψ‖² = ∫_{[0,∞)} e^{-2 a_N λ} dμ^ψ`；
+   谓词 `UniformSpectralGapWith`（谱测度在 `(0, ε₀)` 上为零，对
+   `N, p, ψ` 一致）；定理
+   `UniformSpectralGapWith.toUniformTransferGapWith`：谱形式 ⟹ 砖 0
+   的算子范数形式（`ψ ⊥ Ω` 时原点原子亦为零，套
+   `lintegral_Ici_exp_le_exp_mul` 得平方界，再开方）。
+
 ## 缺口与阻塞登记
 
 - **G-1（转移算子无公开对象）**：公开层不导出 `T_{N,p}`；OS 半群对象在
   提交内层 `YM/OS/` 等文件，未 vendored（整仓 9,470 模块不在砖 0 范围）。
   故 (MG2′′) 只对抽象接口 `TransferSystem` 陈述；把内层转移算子实例化为
   该接口是后续砖（砖 2 桥层 II）的工作，需要服务器级算力重建内层模块。
-- **G-2（(MG2′′) 的谱测度形未写）**：曾文原形 `μ^ψ_{N,p}(0, ε₀) = 0` 需要
-  转移算子的谱测度（PVM）接口；Mathlib 无无界／有界自伴算子谱测度
-  （勘察 §3），本砖只写算子范数形。两者等价性待砖 1 谱表示工具包。
-- **G-3（`S_p` 无公开对象）**：`WilsonFamily.Converges` 把固定体积极限
-  `row p` 存在量化，不导出为函数；`Hierarchy.correlation` 是体积极限
-  之后的对象。故 (MG) 只对抽象接口 `VolumeCorrelations` 陈述；实例化
-  需要把构造的固定体积关联提升为命名对象（砖 1／2 的接口工作）。
+- **G-2（(MG2′′) 的谱测度形——砖 1 部分解除）**：谱形式已在砖 1
+  Part B 写出（接口 `SpectralTransferSystem`＋谓词
+  `UniformSpectralGapWith`），且谱形式 ⟹ 算子范数形式已证
+  （`UniformSpectralGapWith.toUniformTransferGapWith`）。仍开：反向
+  （范数形 ⟹ 谱形）等价于对每个 `T_{N,p}` 构造谱测度，Mathlib 无
+  有界自伴算子谱定理（勘察 §3）；且接口本身无实例——实例化依赖
+  G-1／G-6 的解除。
+- **G-3（`S_p` 无公开对象——砖 1 复核后维持并写明理由）**：公开层
+  无法诚实实例化 `VolumeCorrelations`：`WilsonFamily.Converges` 把
+  固定体积行 `row p` 存在量化、不给命名函数；公开层的标号类型
+  `FieldLabels.carrier` 上也没有词代数结构（拼接／共轭／时间平移
+  在内层），硬凑实例等于伪造对象。故 (MG) 维持抽象接口陈述，
+  实例化留待内层对象可得之时（与 G-1 同门）。
 - **G-4（三副面孔等价性未证，按设计不在砖 0）**：PVM 形 ⟺ 谱形需要
   Stone／SNAG 定理，Mathlib 为零（勘察 §3）；速率形 ⟺ 谱形是曾文
   命题 10.19 的纸面证明，内核化是砖 1。本砖只冻结陈述，不主张等价。
@@ -93,14 +143,32 @@
   对象（只有平移作用与能量-动量 PVM），故定义 1.2 的字面形
   `σ(H) ⊆ {0} ∪ [Δ, ∞)` 无法直接写；PVM 形即其在公开层上的等价替身
   （依据见勘察 §2 第 1 条）。
+- **G-6（Stone／SNAG 缺位，砖 1 新登记）**：`LimitSpectralData` 的谱
+  测度无法从真实的 `WightmanTheory` 构造——把其能量-动量 PVM 沿
+  `p ↦ p⁰` 推前并做 OS 重构得到 `[0, ∞)` 上的谱测度，需要
+  Stone／SNAG 型谱机器，Mathlib 为零（勘察 §3）。故 Part A 的等价
+  定理是对接口的定理，不是该构造的定理；接口与构造的接合留待
+  谱机器出现或内层对象开放。
+- **G-7（命题 10.3 的稠密性识别未内核化，砖 1 新登记）**：曾文以
+  命题 10.3（Urysohn＋场词定义域稠密）把「对一切 `ψ` 的支撑陈述」
+  提升为「`σ(H) ⊆ {0} ∪ [ε₀, ∞)`」；本砖的 `SpectralSupportGap`
+  停留在逐 `ψ` 形式。提升需要 `H` 算子对象（同 G-5）与公开层上
+  的场词稠密性，均不可得。
+- **G-8（非对角形式未内核化，砖 1 新登记）**：命题 10.19 的 (2) 在
+  曾文中对一切 `ψ, χ ∈ D` 陈述；其 (1)⇒(2) 经引理 10.2 的极化／
+  复测度 Cauchy–Schwarz 步。本砖只证对角形（曾文 (2)⇒(1) 实际
+  只消费对角，故等价定理不受影响）；非对角形需要复谱测度
+  `μ_{ψ,χ}` 与全变差估计，Mathlib 无此基础设施。
 
 ## 下一步
 
-1. 主线建 GitHub 仓并接同款 CI（build＋公理审计、sorryAx 失败门），
-   首次运行即完成本砖的构建验证；若 CI 报陈述文件展开错误，按错误逐条
-   修 `Gap/Statement.lean`（陈述本身已按上游可编译惯用法写成，预期至多
-   是命名空间／记号层面的小修）。
-2. CI 绿后：砖 0 收尾——把三副面孔与专家组 Comparator 工作流对齐
-   （独立参考陈述的冻结方式参考其合并接受定理先例，勘察 §2 第 3 条）。
-3. 砖 1（桥层 I）：谱表示工具包＋曾文命题 10.19 内核化；同时处理
-   G-2／G-3 的接口提升（转移算子 PVM、`S_p` 命名对象）。
+1. 主线推送砖 1 并跑 CI（build＋公理审计）：`Gap/Laplace.lean` 已本地
+   验证；`Gap/Bridge.lean` 以 CI 为准绳（见「当前状态」的本地验证
+   范围注记）。CI 若报 Bridge 展开错误，按错误逐条修（预期至多是
+   接口字段投影／记号层面的小修），砖 0 陈述口径不动。
+2. 砖 2（桥层 II）：曾文定理 10.17（点态 Laplace 收敛＋(MG2′′) ⟹
+   连续谱间隙）与命题 10.26 的条件架构内核化，(B-a)/(B-b)/(B-c)
+   分解，(B-c) 登记为公开假设；PVM 面孔与谱面孔的接合点在此砖
+   以接口定理形式给出（实质等价仍受 G-6 制约）。
+3. 砖 3（反例层）：命题 10.5／10.7 的广义自由场反例族内核化
+   （「已登记输入包不蕴含间隙」的内核证书）。
