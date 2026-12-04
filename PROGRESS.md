@@ -134,7 +134,10 @@ VM 上以 `lake env lean` **完整编译零错误**（引理 10.1 全量内核�
    的算子范数形式（`ψ ⊥ Ω` 时原点原子亦为零，套
    `lintegral_Ici_exp_le_exp_mul` 得平方界，再开方）。
 
-**砖 2 完成（2026-12-04），待主线推送 CI 核验。** 内容清单见下
+**砖 2 完成并经 CI 核验（2026-12-04）。** CI run 47294538407
+（提交 fa113a0）SUCCESS（5m00s）：构建全绿（8663 任务），公理
+审计 19 条全部打印且每条恰为 [propext, Classical.choice,
+Quot.sound]，全日志零 Unknown constant、零 sorryAx。内容清单见下
 「砖 2 已落内容」。本 VM 产不出公共层 oleans，沿用砖 1 桩件法做
 本地验证：三个拼接文件（存 `~/workspace/yang-mills-mass-gap/stubcheck/`）
 分别覆盖三节——桩 `HilbertSpace`／`FieldLabels`／
@@ -267,8 +270,7 @@ sorry 警告（日志 `stubcheck/stub1_fix1.log`），待主线推送 CI 复验�
 
 ## 下一步
 
-1. 主线推送砖 2 并跑 CI 核验（构建＋公理审计 19 条）；CI 结论
-   回填本文件「当前状态」。
+1. ✅ 砖 2 已推送并 CI 核验落砖（见上「当前状态」砖 2 条目）。
    - 修复记录（2026-12-04，CI run 47293544963 后）：该轮构建绿、
      审计打印 14 条全净，但审计日志另有 5 条 Unknown constant
      错误——Audit.lean 第 11–15 行的 Laplace 五定理漏写
@@ -278,6 +280,7 @@ sorry 警告（日志 `stubcheck/stub1_fix1.log`），待主线推送 CI 复验�
      全仓 sorry 零命中，内容无虞；缺的只是 CI 审计覆盖。
      已修：Audit.lean 五名补全前缀；工作流审计步骤加
      `set -o pipefail` 并对日志中的 error 直接判失败，
-     同类静默跳过今后会让 CI 变红。待复验轮确认 19 条全打印。
+     同类静默跳过今后会让 CI 变红。复验轮（run 47294538407）
+     已确认 19 条全打印、全净，本项关闭。
 2. 砖 3（反例层）：命题 10.5／10.7 的广义自由场反例族内核化
    （「已登记输入包不蕴含间隙」的内核证书）。
