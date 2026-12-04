@@ -39,8 +39,10 @@ Axiom audit 两步均通过，审计覆盖 11 条声明、公理恰为三条标�
 VM 上以 `lake env lean` **完整编译零错误**（引理 10.1 全量内核化
 成立）。红线自检：`grep sorry / native_decide / axiom` 零命中。
 
-**砖 3 已建并经桩件本地全量验证（2026-12-04），未推送，待主线推送后
-CI 核验落砖。** 内容清单见下「砖 3 已落内容」。验证方式沿砖 1 桩件法：
+**砖 3 完成并经 CI 核验（2026-12-04）。** CI run 47300735430
+（提交 ae1d4d4）SUCCESS（4m10s）：构建全绿，公理审计 44 条全部
+打印且每条恰为 [propext, Classical.choice, Quot.sound]，全日志
+零 Unknown constant、零真 error。内容清单见下「砖 3 已落内容」。验证方式沿砖 1 桩件法：
 桩件 `~/workspace/yang-mills-mass-gap/stubcheck/stub4.lean`＝同构桩
 `HilbertSpace`＋`Gap/Laplace.lean` 原文＋Bridge Part A＋Bridge2 §1
 （`LimitSpectralData` 接口与砖 3 所消费的桥定理签名逐字与正式文件
@@ -346,8 +348,8 @@ sorry 警告（日志 `stubcheck/stub1_fix1.log`），待主线推送 CI 复验�
      `set -o pipefail` 并对日志中的 error 直接判失败，
      同类静默跳过今后会让 CI 变红。复验轮（run 47294538407）
      已确认 19 条全打印、全净，本项关闭。
-2. ✅ 砖 3 已建并经桩件全量验证（见上「当前状态」砖 3 条目与
-   「砖 3 已落内容」）；待主线推送，CI 核验（审计 44 条全净）
-   后正式落砖。
+2. ✅ 砖 3 完成并经 CI 核验落砖（run 47300735430，审计 44 条
+   全净；见上「当前状态」砖 3 条目与「砖 3 已落内容」）。
 3. 砖 4（Part II 条件层）：定理 14.1 条件蕴含＋(COH) 已证条款＋
    Muckenhoupt 链，(TUN) 登记为命名假设（口径见 GOAL.md）。
+   砖 0–4 计划的收官砖。
