@@ -65,7 +65,12 @@ jobs:
       - name: Axiom audit
         run: |
           start=$(date +%s)
+          set -o pipefail
           lake env lean Audit.lean 2>&1 | tee audit.log
+          if grep -q "error" audit.log; then
+            echo "::error::Lean reported errors during axiom audit (e.g. unknown declaration names)"
+            exit 1
+          fi
           if grep -q sorryAx audit.log; then
             echo "::error::sorryAx found in axiom audit output"
             exit 1
