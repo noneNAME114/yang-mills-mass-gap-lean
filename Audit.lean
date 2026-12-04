@@ -16,3 +16,13 @@ import Gap
 #print axioms YangMills.spectralSupportGap_iff_uniformRateClustering
 #print axioms YangMills.LimitSpectralData.corr_le_of_spectralSupportGap
 #print axioms YangMills.UniformSpectralGapWith.toUniformTransferGapWith
+-- Brick 2 (bridge layer II): Theorem 10.17, the PVM junction, and the
+-- Proposition 10.26(1) conditional architecture.
+#print axioms YangMills.VolumeSpectralApproximation.spectralSupportGap
+#print axioms YangMills.VolumeSpectralApproximation.uniformRateClustering
+#print axioms YangMills.VolumeSpectralApproximation.approxSupportGap_of_laplaceRate
+#print axioms YangMills.VolumeSpectralApproximation.spectralSupportGap_of_laplaceRate
+#print axioms YangMills.EnergyMomentumMeasure.projection_eq_zero_of_diagonal_eq_zero
+#print axioms YangMills.PVMSpectralJunction.spectralSupportGap_iff_massGapPVMWith
+#print axioms YangMills.GapTransportData.uniformSpectralGapWith_of_transport
+#print axioms YangMills.GapTransportData.uniformTransferGapWith_of_MG

@@ -1,4 +1,4 @@
-# 质量间隙认证边界 · 砖 0–1 进度
+# 质量间隙认证边界 · 砖 0–2 进度
 
 > 本工程是 Yang–Mills 质量间隙的**认证边界／参考陈述**工程：为 OpenAI 构造
 > （Gross 专家组 2026-11-10 背书的存在性构造）写下质量间隙谓词的严格陈述。
@@ -68,8 +68,9 @@ VM 上以 `lake env lean` **完整编译零错误**（引理 10.1 全量内核�
   与本工程零 sorry 红线冲突，且砖 0 不需要它。
 - 本方代码：`Gap/Statement.lean`（砖 0：三副面孔）、`Gap/Laplace.lean`
   （砖 1：曾文引理 10.1 工具包）、`Gap/Bridge.lean`（砖 1：命题 10.19
-  对角形＋(MG2′′) 谱形式），`Gap.lean` 为根模块，`Audit.lean` 为公理
-  审计入口（不入默认目标，手动 `lake env lean Audit.lean`）。
+  对角形＋(MG2′′) 谱形式）、`Gap/Bridge2.lean`（砖 2：定理 10.17＋
+  PVM 接合点＋命题 10.26 条件架构），`Gap.lean` 为根模块，`Audit.lean`
+  为公理审计入口（不入默认目标，手动 `lake env lean Audit.lean`）。
 
 ## 已写陈述清单
 
@@ -133,6 +134,74 @@ VM 上以 `lake env lean` **完整编译零错误**（引理 10.1 全量内核�
    的算子范数形式（`ψ ⊥ Ω` 时原点原子亦为零，套
    `lintegral_Ici_exp_le_exp_mul` 得平方界，再开方）。
 
+**砖 2 完成（2026-12-04），待主线推送 CI 核验。** 内容清单见下
+「砖 2 已落内容」。本 VM 产不出公共层 oleans，沿用砖 1 桩件法做
+本地验证：三个拼接文件（存 `~/workspace/yang-mills-mass-gap/stubcheck/`）
+分别覆盖三节——桩 `HilbertSpace`／`FieldLabels`／
+`EnergyMomentumMeasure`／`Spacetime`／`time` 逐字取自公开层原文，
+缩减桩三处并如实登记：`WightmanTheory` 只保留 `energyMomentum`
+字段（Gap 文件唯一用到的字段）、`GaugeGroup` 只保留 `n`、
+`WilsonFamily` 只保留 `denominator` 字段与逐字 `mesh` 定义；
+拼入的 `Gap/Laplace.lean`、`Gap/Statement.lean`、`Gap/Bridge.lean`
+相关段落与 `Gap/Bridge2.lean` 三节均为原文逐字。三件均以钉版
+工具链（Lean 4.32.0＋Mathlib 81a5d257）完整展开——**零错误、零
+sorry 警告**。（全量 `import Mathlib` 的桩件编译在本 VM 上重演
+mmap 抖动，已改用定向导入集；导入集差异不影响声明本身，真实
+构建经 `Gap.Bridge → … → PublicTheory` 全量导入。）桩件验证抓到
+并已修复两处真错误：(i) 定理 10.17 证明中 `hτ.le`（`hτ : 0 ≤ τ`
+无此投影）改为 `hpos.le`；(ii) 第二节两处
+`ENNReal.toReal_eq_zero_iff` 的裸点投影 `.mpr`／`.mp` 不成立
+（该引理带显式参数），改带括号
+`(ENNReal.toReal_eq_zero_iff _).mpr`／`.mp` 并在用处先以
+`Measure.real_def` 展开 `.real`。`Audit.lean` 已补入砖 2 的 8 条
+声明（审计覆盖 11 → 19 条），待 CI 随砖 2 一并核验。红线自检：
+全仓 `grep sorry / native_decide / axiom` 零命中。
+
+## 砖 2 已落内容（桥层 II，2026-12-04）
+
+文件 `Gap/Bridge2.lean`（`import Gap.Bridge`），三节：
+
+1. **定理 10.17（§1）**——接口 `VolumeSpectralApproximation`
+   （沿子列的有限体积已减真空谱测度 `μ̃^ψ_p`：有限性、体积一致
+   质量界 `μ̃^ψ_p(ℝ) ≤ ‖ψ‖²`（曾文常数 `C_ψ = ‖ψ‖²`，与体积
+   无关）、极限测度自身的质量界、约化 Laplace 变换在每个
+   `t > 0` 的点态收敛（曾文定理 6.4 的结论、注 10.18 的口径）；
+   有限体积向量与极限向量的识别（场词字典）打包进接口、不从
+   公开层构造（G-6／G-9）。主定理
+   `VolumeSpectralApproximation.spectralSupportGap`：近似列谱
+   测度在 `(0, ε₀)` 上为零（(MG2′′) 的谱形式）⟹ 极限理论谱
+   支撑间隙（同一 `ε₀`，对一切子列极限成立——曾文的子列无关
+   性）；证法即曾文：引理 10.1 正向界逐体积（常数 `‖ψ‖²`）、
+   在界中取极限（`t > 0`）、`t = 0` 用质量界、引理 10.1 反向。
+   推论 `uniformRateClustering`（经砖 1 的命题 10.19 对角形）。
+   (B-b) 转换步 `approxSupportGap_of_laplaceRate`（一致 Laplace
+   速率 ⟹ 逐体积支撑间隙，引理 10.1 反向逐体积）与命题
+   10.26(2) 的桥形 `spectralSupportGap_of_laplaceRate`（两者复合）。
+   命题 10.3 的提升不在陈述内（G-7）。
+2. **PVM 接合点（§2）**——假设结构 `PVMSpectralJunction`
+   （slab 相容性：极限谱测度在能量 slab `(0, Δ)` 上的值 = 理论
+   自身对角测度在时空 slab `{0 < p⁰ < Δ}` 上的值）；算子代数
+   引理 `EnergyMomentumMeasure.projection_eq_zero_of_diagonal_eq_zero`
+   （`diagonalIdentity`＋自伴＋幂等 ⟹ `‖E(s)ψ‖² = ⟨ψ, E(s)ψ⟩ = 0`）；
+   接口定理
+   `PVMSpectralJunction.spectralSupportGap_iff_massGapPVMWith`：
+   接合假设下谱支撑间隙 ⟺ 砖 0 的 PVM 面孔（同一宽度 `Δ`）。
+   接合假设本身即 Stone／SNAG 的落点，登记为假设、不证（G-6）。
+3. **命题 10.26(1) 条件架构（§3）**——(B-a) 作数据
+   `GapTransportData`（固定体积哈密顿量间隙 `Δ_p`、转移速率
+   `Δ_{N,p}`、谱实现字段 `realized`）；(B-c) 登记为命名公开
+   假设结构 `BridgeHypothesisBc`（一致下界 `Δ_p ≥ ε₀` 输运到
+   `Δ_{N,p} ≥ ε₀`；曾文命题 10.14 表明无已登记输入提供之，
+   **未证、不得冒充已证**）；输运步定理
+   `GapTransportData.uniformSpectralGapWith_of_transport`
+   （(B-a)＋一致速率界 ⟹ 一致谱形式 (MG2′′)）；架构定理
+   `GapTransportData.uniformTransferGapWith_of_MG`：(MG) 经
+   (B-b) 的结论（以假设 `hBb` 形式给出，其转换内容已在 §1 证明、
+   识别半部登记为 G-9）与 (B-c) 假设，组装出算子范数形式
+   (MG2′′)（经砖 1 的
+   `UniformSpectralGapWith.toUniformTransferGapWith`）。架构定理
+   证明的是分解完备性，不是任何开放输入成立。
+
 ## 缺口与阻塞登记
 
 - **G-1（转移算子无公开对象）**：公开层不导出 `T_{N,p}`；OS 半群对象在
@@ -159,12 +228,15 @@ VM 上以 `lake env lean` **完整编译零错误**（引理 10.1 全量内核�
   对象（只有平移作用与能量-动量 PVM），故定义 1.2 的字面形
   `σ(H) ⊆ {0} ∪ [Δ, ∞)` 无法直接写；PVM 形即其在公开层上的等价替身
   （依据见勘察 §2 第 1 条）。
-- **G-6（Stone／SNAG 缺位，砖 1 新登记）**：`LimitSpectralData` 的谱
-  测度无法从真实的 `WightmanTheory` 构造——把其能量-动量 PVM 沿
-  `p ↦ p⁰` 推前并做 OS 重构得到 `[0, ∞)` 上的谱测度，需要
-  Stone／SNAG 型谱机器，Mathlib 为零（勘察 §3）。故 Part A 的等价
-  定理是对接口的定理，不是该构造的定理；接口与构造的接合留待
-  谱机器出现或内层对象开放。
+- **G-6（Stone／SNAG 缺位，砖 1 新登记；砖 2 显式化、维持）**：
+  `LimitSpectralData` 的谱测度无法从真实的 `WightmanTheory`
+  构造——把其能量-动量 PVM 沿 `p ↦ p⁰` 推前并做 OS 重构得到
+  `[0, ∞)` 上的谱测度，需要 Stone／SNAG 型谱机器，Mathlib 为零
+  （勘察 §3）。故 Part A 的等价定理是对接口的定理，不是该构造的
+  定理；接口与构造的接合留待谱机器出现或内层对象开放。砖 2 已把
+  接合点显式化为假设结构 `PVMSpectralJunction` 并证明其条件等价
+  （`spectralSupportGap_iff_massGapPVMWith`），但接合本身（对该
+  构造导出 slab 相容性）仍是 G-6，未动。
 - **G-7（命题 10.3 的稠密性识别未内核化，砖 1 新登记）**：曾文以
   命题 10.3（Urysohn＋场词定义域稠密）把「对一切 `ψ` 的支撑陈述」
   提升为「`σ(H) ⊆ {0} ∪ [ε₀, ∞)`」；本砖的 `SpectralSupportGap`
@@ -175,12 +247,20 @@ VM 上以 `lake env lean` **完整编译零错误**（引理 10.1 全量内核�
   复测度 Cauchy–Schwarz 步。本砖只证对角形（曾文 (2)⇒(1) 实际
   只消费对角，故等价定理不受影响）；非对角形需要复谱测度
   `μ_{ψ,χ}` 与全变差估计，Mathlib 无此基础设施。
+- **G-9（(B-b) 的识别半部未内核化，砖 2 新登记）**：命题 10.26(1)
+  的 (B-b) 有两半——转换步（(MG) 的速率经引理 10.1 逐体积变为
+  支撑间隙）已在砖 2 §1 证明
+  （`approxSupportGap_of_laplaceRate`）；识别半部——(MG) 的固定
+  体积关联 `S_p`（接口 `VolumeCorrelations.corr`）与固定体积谱
+  数据（`SpectralTransferSystem.specMeasure`／
+  `VolumeSpectralApproximation.approxMeasure` 的 Laplace 变换）
+  是同一对象的两种面孔——无任何已登记等式：公开层不导出 `S_p`
+  （G-3），谱测度亦无实例（G-1／G-6）。故架构定理中 (B-b) 只能
+  以结论假设 `hBb` 的形式出现；G-9 的解除与 G-1／G-3／G-6 同门。
 
 ## 下一步
 
-1. 砖 2（桥层 II）：曾文定理 10.17（点态 Laplace 收敛＋(MG2′′) ⟹
-   连续谱间隙）与命题 10.26 的条件架构内核化，(B-a)/(B-b)/(B-c)
-   分解，(B-c) 登记为公开假设；PVM 面孔与谱面孔的接合点在此砖
-   以接口定理形式给出（实质等价仍受 G-6 制约）。
+1. 主线推送砖 2 并跑 CI 核验（构建＋公理审计 19 条）；CI 结论
+   回填本文件「当前状态」。
 2. 砖 3（反例层）：命题 10.5／10.7 的广义自由场反例族内核化
    （「已登记输入包不蕴含间隙」的内核证书）。
