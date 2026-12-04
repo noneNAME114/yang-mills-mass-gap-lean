@@ -1,0 +1,25 @@
+name = "ym_gap_reference"
+version = "0.1.0"
+defaultTargets = ["Gap"]
+
+# Reference statements for the mass-gap certification boundary of the
+# OpenAI Yang–Mills construction (Zeng, "Conditional mass gap", 2026-11-17).
+# This package pins exactly the toolchain and Mathlib revision of the
+# submission it references: Lean 4.32.0 + Mathlib 81a5d257.
+# Do NOT run `lake update`: the pins are frozen on purpose.
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "81a5d257c8e410db227a6665ed08f64fea08e997"
+
+# Vendored public statement layer of yang-mills-group/OpenAI-YM-20261028
+# (byte-identical copies; see PROVENANCE.md). Same lib name and roots as
+# in the submission's own lakefile.
+[[lean_lib]]
+name = "WilsonPublic"
+roots = ["PublicTheory", "PublicWilson", "ChallengeSpec"]
+
+# Our reference statements (the gap predicate's three faces).
+[[lean_lib]]
+name = "Gap"
+globs = ["Gap", "Gap.Statement"]
