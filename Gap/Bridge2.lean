@@ -169,7 +169,7 @@ Laplace transforms — the public layer exports neither object
 theorem VolumeSpectralApproximation.approxSupportGap_of_laplaceRate
     {H : HilbertSpace} {D : LimitSpectralData H}
     (A : VolumeSpectralApproximation D) {ε₀ : ℝ} (hε : 0 < ε₀)
-    (hrate : ∀ p (ψ : H.carrier), ∃ K : ℝ≥0∞, K ≠ ⊤ ∧
+    (hrate : ∀ p (ψ : H.carrier), ∃ K : ENNReal, K ≠ ⊤ ∧
       ∀ τ : ℝ, 0 ≤ τ → laplaceTail (A.approxMeasure p ψ) τ
         ≤ K * ENNReal.ofReal (Real.exp (-ε₀ * τ))) :
     ∀ p (ψ : H.carrier),
@@ -188,7 +188,7 @@ with the approximants registered as gap G-9. -/
 theorem VolumeSpectralApproximation.spectralSupportGap_of_laplaceRate
     {H : HilbertSpace} {D : LimitSpectralData H}
     (A : VolumeSpectralApproximation D) {ε₀ : ℝ} (hε : 0 < ε₀)
-    (hrate : ∀ p (ψ : H.carrier), ∃ K : ℝ≥0∞, K ≠ ⊤ ∧
+    (hrate : ∀ p (ψ : H.carrier), ∃ K : ENNReal, K ≠ ⊤ ∧
       ∀ τ : ℝ, 0 ≤ τ → laplaceTail (A.approxMeasure p ψ) τ
         ≤ K * ENNReal.ofReal (Real.exp (-ε₀ * τ))) :
     SpectralSupportGap D ε₀ :=

@@ -156,6 +156,13 @@ mmap 抖动，已改用定向导入集；导入集差异不影响声明本身，
 `Measure.real_def` 展开 `.real`。`Audit.lean` 已补入砖 2 的 8 条
 声明（审计覆盖 11 → 19 条），待 CI 随砖 2 一并核验。红线自检：
 全仓 `grep sorry / native_decide / axiom` 零命中。
+CI 修复第 1 轮（2026-12-04）：CI run 47291617853（提交 daac7f8）
+失败，`Gap/Bridge2.lean` 第 172、191 行解析错误 `expected token`
+——文件头未 `open scoped ENNReal`，两处 `∃ K : ℝ≥0∞` 的记号不在
+作用域内（与砖 1 `Bridge.lean` 的同名故障同根）。修法照砖 1 先例：
+两处 `ℝ≥0∞` 改全拼 `ENNReal`，不加 `open scoped`；桩件
+`stubcheck/stub1.lean` 对应两行同步改后重新展开验证，零错误、零
+sorry 警告（日志 `stubcheck/stub1_fix1.log`），待主线推送 CI 复验。
 
 ## 砖 2 已落内容（桥层 II，2026-12-04）
 
