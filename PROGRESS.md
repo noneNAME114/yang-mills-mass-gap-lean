@@ -11,17 +11,31 @@
 
 **砖 0 完成并经 CI 核验（2026-12-04）。** 仓库 github.com/noneNAME114/yang-mills-mass-gap-lean 首跑（提交 636691b）全绿：构建通过、三条见证引理公理恰为三条标准公理、无 sorryAx。本地构建未跑完属本机资源问题，已由 CI 结论 supersede。
 
-**砖 1 已写完，待主线推送跑 CI（2026-12-04）。** 内容清单见下「砖 1
-已落内容」。验证范围如实注记：`Gap/Laplace.lean` 只依赖 Mathlib，
-已在本 VM 上以 `lake env lean` **完整编译零错误**（引理 10.1 全量
-内核化成立）；`Gap/Bridge.lean` 依赖 vendored 公共层，本 VM 无法
-在其 oleans 缺位下做文件级验证——`lake build WilsonPublic` 在本机
-跑约 11.5 分钟仍无产出（与砖 0 时 `PublicTheory` 展开的资源形态
-一致：共享 CPU＋页缓存挤占），已按「不死等」纪律终止。故 Bridge
-的交付标准是**可推送 CI 验证的状态**：签名逐一对齐砖 0 已核验的
-`Gap/Statement.lean` 与公共层原文，`Audit.lean` 已补入全部新声明；
-CI 若报错，按错误逐条修 Bridge（不动砖 0 口径）。红线自检：新增
-文件 `grep sorry / native_decide / axiom` 零命中。
+**砖 1 已写完；CI 首验失败后修复轮 1 已完成，待主线推送复验
+（2026-12-04）。** 内容清单见下「砖 1 已落内容」。CI 首验
+（run 47277991302）报错全部集中在 `Gap/Bridge.lean`，共三处真错误：
+(i) `LimitSpectralData.corr` 漏写 `{H : HilbertSpace}` 绑定符，
+`H` 未绑定（70 行）；(ii) 123 行 `(1 : ℝ≥0∞)` 的 `ℝ≥0∞` 记号
+未在本文件作用域内（无 `open scoped ENNReal`），解析失败并连带
+`hle1` 证明块及其后续目标（110／116 行 unsolved goals）——第 85 行
+的 `declaration uses 'sorry'` 警告是 (i) 引发的合成 sorry 假象，
+非文件中存在字面 sorry（grep 已确认零命中）。修复轮 1 改动：
+`corr` 补绑定符；`(1 : ℝ≥0∞)` 改写为 `(1 : ENNReal)`；
+`hle1` 内 `hx.le` 改为更稳健的 `le_of_lt (Set.mem_Ioi.mp hx)`。
+另逐字核对钉版 Mathlib 中 `ENNReal.le_ofReal_iff_toReal_le`、
+`ENNReal.ofReal_mul`、`ENNReal.toReal_mono`、`ae_restrict_mem`、
+`setLIntegral_const` 的签名，与文件中用法一致；反向方向最后一步
+（`ENNReal.ofReal_mul` 补齐 `ofReal (C * e^{-ε₀ t})` 与
+`ofReal C * ofReal (e^{-ε₀ t})` 之差）原本就在位，系被 (ii) 的
+解析错误掩盖。因本 VM 产不出公共层 oleans，另以**桩件本地验证**
+补强：以与公开层同构的桩 `HilbertSpace`（载体＋三实例字段＋
+`attribute [instance]` 桥，与 `PublicTheory.lean` 原文一致）替换
+`H`，把 `Gap/Laplace.lean` 原文与修复后的 Bridge Part A 全文拼成
+单个文件，用钉版工具链（Lean 4.32.0＋Mathlib 81a5d257）完整
+展开——**零错误、零 sorry 警告**。Part B 在 CI 首验中未报任何
+错误且本轮未动。`Gap/Laplace.lean` 本身只依赖 Mathlib，已在本
+VM 上以 `lake env lean` **完整编译零错误**（引理 10.1 全量内核化
+成立）。红线自检：`grep sorry / native_decide / axiom` 零命中。
 
 - 工具链 `leanprover/lean4:v4.32.0` 已在本机装好；`lake exe cache get`
   成功：9 个依赖包按 manifest 钉版克隆（mathlib 实测 checkout 在
@@ -162,10 +176,11 @@ CI 若报错，按错误逐条修 Bridge（不动砖 0 口径）。红线自检�
 
 ## 下一步
 
-1. 主线推送砖 1 并跑 CI（build＋公理审计）：`Gap/Laplace.lean` 已本地
-   验证；`Gap/Bridge.lean` 以 CI 为准绳（见「当前状态」的本地验证
-   范围注记）。CI 若报 Bridge 展开错误，按错误逐条修（预期至多是
-   接口字段投影／记号层面的小修），砖 0 陈述口径不动。
+1. 主线推送砖 1 修复轮 1 并跑 CI 复验（build＋公理审计）：
+   `Gap/Laplace.lean` 已本地验证；`Gap/Bridge.lean` Part A 已以
+   桩件在钉版工具链下本地完整展开验证（见「当前状态」），Part B
+   以 CI 为准绳。CI 若仍报 Bridge 错误，按错误逐条修，砖 0 陈述
+   口径不动。
 2. 砖 2（桥层 II）：曾文定理 10.17（点态 Laplace 收敛＋(MG2′′) ⟹
    连续谱间隙）与命题 10.26 的条件架构内核化，(B-a)/(B-b)/(B-c)
    分解，(B-c) 登记为公开假设；PVM 面孔与谱面孔的接合点在此砖

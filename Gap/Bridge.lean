@@ -67,8 +67,8 @@ structure LimitSpectralData (H : HilbertSpace) where
 
 /-- The vacuum-subtracted Euclidean correlator at time separation
 `t`: `G̃_ψ(t) = ∫_{(0,∞)} e^{-tλ} dμ_ψ(λ)`, as a real number. -/
-def LimitSpectralData.corr (D : LimitSpectralData H) (ψ : H.carrier)
-    (t : ℝ) : ℝ :=
+def LimitSpectralData.corr {H : HilbertSpace} (D : LimitSpectralData H)
+    (ψ : H.carrier) (t : ℝ) : ℝ :=
   (laplaceTail (D.specMeasure ψ) t).toReal
 
 /-- Spectral support gap at `ε₀` (diagonal form of Zeng's
@@ -120,9 +120,9 @@ theorem spectralSupportGap_iff_uniformRateClustering {H : HilbertSpace}
         refine le_trans (lintegral_mono_ae (μ :=
           (D.specMeasure ψ).restrict (Set.Ioi 0))
           (f := fun x => ENNReal.ofReal (Real.exp (-t * x)))
-          (g := fun _ => (1 : ℝ≥0∞)) ?_) (le_of_eq ?_)
+          (g := fun _ => (1 : ENNReal)) ?_) (le_of_eq ?_)
         · exact (ae_restrict_mem measurableSet_Ioi).mono fun x hx => by
-            have hx0 : (0 : ℝ) ≤ x := hx.le
+            have hx0 : (0 : ℝ) ≤ x := le_of_lt (Set.mem_Ioi.mp hx)
             have hxx : -t * x ≤ 0 :=
               mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr ht) hx0
             have hexp : Real.exp (-t * x) ≤ 1 := by
